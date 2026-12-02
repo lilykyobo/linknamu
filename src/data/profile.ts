@@ -14,8 +14,8 @@ export interface Profile {
 
 export const profile: Profile = {
   name: "Lily",
-  bio: "무엇이든 기획합니다",
-  imageUrl: "https://i.pravatar.cc/150?img=47",
+  bio: "서비스 기획자 | 요즘에는 AI 개발에 관심이 많아요",
+  imageUrl: "/profile.webp",
   links: [
     {
       id: "github",

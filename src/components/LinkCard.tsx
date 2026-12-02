@@ -28,17 +28,20 @@ export default function LinkCard({ link, initialCount }: Props) {
   return (
     <button
       onClick={handleClick}
-      className="w-full flex items-center justify-between px-5 py-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 group"
+      className="w-full flex items-center justify-between px-5 py-4
+        bg-white/50 backdrop-blur-md border border-white/70 rounded-2xl
+        shadow-sm hover:bg-white/65 hover:shadow-md
+        active:scale-[0.98] transition-all duration-200 group"
     >
       <div className="flex items-center gap-3">
         {link.icon && (
           <span className="text-xl w-8 text-center">{link.icon}</span>
         )}
-        <span className="font-medium text-gray-800 group-hover:text-green-700 transition-colors">
+        <span className="font-medium text-gray-700 group-hover:text-gray-900 transition-colors duration-150">
           {link.label}
         </span>
       </div>
-      <span className="text-xs text-gray-400">{count > 0 ? `${count}회` : ""}</span>
+      <span className="text-xs text-gray-400/80">{count > 0 ? `${count}회` : ""}</span>
     </button>
   );
 }
