@@ -40,7 +40,7 @@ interface WeeklyPlan {
   weekStart: string   // ISO date
   weekEnd: string     // ISO date
   yearlyGoalId: string | null
-  progress: number    // 0–100, 자동 계산
+  // progress는 저장하지 않음 → selector에서 tasks 기준으로 파생 계산
   createdAt: string
   updatedAt: string
 }
@@ -63,10 +63,14 @@ interface Task {
 ## 화면 구성
 
 ```
-/              → 보드 (칸반: todo / doing / done)
+/              → /board 로 리다이렉트
+/board         → 보드 (칸반: todo / doing / done)
 /weekly        → 주간 계획 목록 + 진행률
 /goals         → 1년 목표 목록
 ```
+
+> 라우트 그룹 `(todo)`는 URL에 포함되지 않으므로, `(todo)/board/page.tsx`의 실제 경로는 `/board`다.
+> 루트(`/`)는 `src/app/page.tsx`에서 `redirect('/board')` 처리한다.
 
 ---
 
@@ -86,9 +90,13 @@ interface Task {
 3. **Zustand 스토어** `src/store/todoStore.ts`
    - `goals`, `weeklyPlans`, `tasks` 슬라이스
    - CRUD 액션
-   - `updateProgress(weeklyPlanId)` — done 카운트 / 전체 카운트 × 100
-   - `localStorage` persist 미들웨어 적용
-   - Task 상태 변경·생성·삭제·연결 변경 시 `updateProgress` 자동 호출
+   - `selectWeeklyProgress(weeklyPlanId)` selector — tasks에서 done 카운트 / 전체 카운트 × 100을 매번 파생 계산 (저장·수동 갱신 없음)
+   - `localStorage` persist 미들웨어 적용 (`name`, `version: 1`, `migrate` 지정)
+
+4. **Hydration 대응** `src/store/useHydrated.ts`
+   - persist에 `skipHydration: true` 설정 후 클라이언트에서 `rehydrate()` 호출
+   - `hasHydrated` 플래그(또는 `useHydrated` 훅)로 복원 완료 전에는 로딩/스켈레톤 렌더링
+   - 스토어를 쓰는 페이지·컴포넌트는 `'use client'`로 선언해 SSR 결과와 불일치 방지
 
 ### Phase 2 — P0 화면
 

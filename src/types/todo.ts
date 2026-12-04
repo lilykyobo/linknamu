@@ -14,6 +14,8 @@ export interface WeeklyPlan {
   title: string
   weekStart: string
   weekEnd: string
+  startTime?: string
+  endTime?: string
   yearlyGoalId: string | null
   progress: number
   createdAt: string

@@ -26,6 +26,8 @@ export default function WeeklyPlanModal({ plan, goals, onSave, onClose }: Props)
   const [title, setTitle] = useState(plan?.title ?? '')
   const [weekStart, setWeekStart] = useState(plan?.weekStart ?? defaultRange.start)
   const [weekEnd, setWeekEnd] = useState(plan?.weekEnd ?? defaultRange.end)
+  const [startTime, setStartTime] = useState(plan?.startTime ?? '')
+  const [endTime, setEndTime] = useState(plan?.endTime ?? '')
   const [yearlyGoalId, setYearlyGoalId] = useState(plan?.yearlyGoalId ?? '')
 
   useEffect(() => {
@@ -37,7 +39,14 @@ export default function WeeklyPlanModal({ plan, goals, onSave, onClose }: Props)
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!title.trim()) return
-    onSave({ title: title.trim(), weekStart, weekEnd, yearlyGoalId: yearlyGoalId || null })
+    onSave({
+      title: title.trim(),
+      weekStart,
+      weekEnd,
+      startTime: startTime || undefined,
+      endTime: endTime || undefined,
+      yearlyGoalId: yearlyGoalId || null,
+    })
     onClose()
   }
 
@@ -88,6 +97,26 @@ export default function WeeklyPlanModal({ plan, goals, onSave, onClose }: Props)
                 <option key={g.id} value={g.id}>{g.title}</option>
               ))}
             </select>
+          </div>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <label className="text-xs text-gray-500 mb-1 block">시작 시간</label>
+              <input
+                type="time"
+                value={startTime}
+                onChange={e => setStartTime(e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="text-xs text-gray-500 mb-1 block">종료 시간</label>
+              <input
+                type="time"
+                value={endTime}
+                onChange={e => setEndTime(e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-200"
+              />
+            </div>
           </div>
           <div className="flex gap-2 mt-1">
             <button

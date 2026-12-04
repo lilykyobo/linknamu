@@ -40,7 +40,14 @@ export default function WeeklyPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-gray-800 text-sm">{plan.title}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">{plan.weekStart} ~ {plan.weekEnd}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    {plan.weekStart} ~ {plan.weekEnd}
+                    {(plan.startTime || plan.endTime) && (
+                      <span className="ml-2 text-orange-400">
+                        {plan.startTime ?? '--:--'} ~ {plan.endTime ?? '--:--'}
+                      </span>
+                    )}
+                  </p>
                   {goal && (
                     <span className="inline-block mt-1 text-xs bg-purple-50 text-purple-500 rounded px-1.5 py-0.5">
                       {goal.title}
