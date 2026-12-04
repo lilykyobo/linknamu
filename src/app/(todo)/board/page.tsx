@@ -5,17 +5,17 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useDroppable } from '@dnd-kit/core'
 import { useTodoStore } from '@/store/todoStore'
 import TaskCard from '@/components/todo/TaskCard'
 import TaskModal from '@/components/todo/TaskModal'
-import type { Task, TaskStatus } from '@/types/todo'
+import type { Task, TaskStatus, WeeklyPlan } from '@/types/todo'
 
 const COLUMNS: { id: TaskStatus; label: string; color: string }[] = [
   { id: 'todo', label: 'Todo', color: 'bg-gray-100 text-gray-600' },
@@ -40,7 +40,7 @@ function Column({
   onAdd: () => void
   onEdit: (t: Task) => void
   onDelete: (id: string) => void
-  weeklyPlanMap: Record<string, { title: string }>
+  weeklyPlanMap: Record<string, WeeklyPlan>
 }) {
   const { setNodeRef, isOver } = useDroppable({ id })
 
@@ -69,7 +69,7 @@ function Column({
             <TaskCard
               key={t.id}
               task={t}
-              weeklyPlan={t.weeklyPlanId ? (weeklyPlanMap[t.weeklyPlanId] as Parameters<typeof TaskCard>[0]['weeklyPlan']) : undefined}
+              weeklyPlan={t.weeklyPlanId ? weeklyPlanMap[t.weeklyPlanId] : undefined}
               onEdit={onEdit}
               onDelete={onDelete}
             />
@@ -84,6 +84,7 @@ export default function BoardPage() {
   const { tasks, weeklyPlans, addTask, updateTask, setTaskStatus, deleteTask } = useTodoStore()
   const [activeTask, setActiveTask] = useState<Task | null>(null)
   const [modal, setModal] = useState<{ open: boolean; task?: Task; defaultStatus?: TaskStatus }>({ open: false })
+  const [dndError, setDndError] = useState<string | null>(null)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
@@ -101,8 +102,15 @@ export default function BoardPage() {
     if (!['todo', 'doing', 'done'].includes(targetStatus)) return
     const task = tasks.find(t => t.id === active.id)
     if (!task) return
-    if (task.status !== targetStatus) {
+    if (task.status === targetStatus) return
+    const originalStatus = task.status
+    try {
       setTaskStatus(task.id, targetStatus)
+      setDndError(null)
+    } catch {
+      setTaskStatus(task.id, originalStatus)
+      setDndError('상태 변경에 실패했습니다. 다시 시도해 주세요.')
+      setTimeout(() => setDndError(null), 3000)
     }
   }
 
@@ -117,6 +125,11 @@ export default function BoardPage() {
   return (
     <div>
       <h1 className="text-xl font-bold text-gray-800 mb-6">보드</h1>
+      {dndError && (
+        <div className="mb-4 px-4 py-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
+          {dndError}
+        </div>
+      )}
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="flex gap-4 items-start">
           {COLUMNS.map(col => (
