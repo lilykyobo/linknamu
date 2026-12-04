@@ -12,6 +12,7 @@ export default function LinkCard({ link, initialCount }: Props) {
   const [count, setCount] = useState(initialCount);
 
   const handleClick = async () => {
+    window.open(link.url, "_blank", "noopener,noreferrer");
     setCount((prev) => prev + 1);
     try {
       await fetch("/api/click", {
@@ -22,7 +23,6 @@ export default function LinkCard({ link, initialCount }: Props) {
     } catch {
       // 클릭 수 저장 실패 시 UI에는 이미 반영됨
     }
-    window.open(link.url, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -41,7 +41,7 @@ export default function LinkCard({ link, initialCount }: Props) {
           {link.label}
         </span>
       </div>
-      <span className="text-xs text-gray-400/80">{count > 0 ? `${count}회` : ""}</span>
+      <span className="text-xs text-gray-400/80">{`${count}회`}</span>
     </button>
   );
 }
