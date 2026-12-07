@@ -1,20 +1,8 @@
 'use client'
 
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import type { Task, TaskStatus, WeeklyPlan, YearlyGoal } from '@/types/todo'
-
-let _userId = 'anonymous'
-
-export function initTodoStorage(userId: string) {
-  _userId = userId
-}
-
-const userStorage = createJSONStorage(() => ({
-  getItem: (_: string) => (typeof window === 'undefined' ? null : localStorage.getItem(`todo-${_userId}`)),
-  setItem: (_: string, value: string) => { if (typeof window !== 'undefined') localStorage.setItem(`todo-${_userId}`, value) },
-  removeItem: (_: string) => { if (typeof window !== 'undefined') localStorage.removeItem(`todo-${_userId}`) },
-}))
 
 interface TodoState {
   goals: YearlyGoal[]
@@ -133,6 +121,6 @@ export const useTodoStore = create<TodoState>()(
         }))
       },
     }),
-    { name: 'todo-store', storage: userStorage }
+    { name: 'todo-store' }
   )
 )
