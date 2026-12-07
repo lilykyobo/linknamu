@@ -33,7 +33,11 @@ export async function GET(request: NextRequest) {
   }
   const githubUser = (await userRes.json()) as { id: number; login: string; avatar_url: string }
 
-  await upsertUser(githubUser.id, githubUser.login, githubUser.avatar_url)
+  try {
+    await upsertUser(githubUser.id, githubUser.login, githubUser.avatar_url)
+  } catch (err) {
+    console.error('[auth/callback] upsertUser failed:', err)
+  }
 
   let token: string
   try {
