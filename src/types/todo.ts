@@ -5,6 +5,7 @@ export interface YearlyGoal {
   title: string
   description: string
   year: number
+  userId?: string
   createdAt: string
   updatedAt: string
 }
@@ -18,6 +19,7 @@ export interface WeeklyPlan {
   endTime?: string
   yearlyGoalId: string | null
   progress: number
+  userId?: string
   createdAt: string
   updatedAt: string
 }
@@ -29,6 +31,7 @@ export interface Task {
   date: string
   status: TaskStatus
   weeklyPlanId: string | null
+  userId?: string
   createdAt: string
   updatedAt: string
 }
