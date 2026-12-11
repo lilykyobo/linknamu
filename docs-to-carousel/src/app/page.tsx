@@ -14,7 +14,7 @@ type Step = 'idle' | 'scraping' | 'extracting' | 'imaging' | 'rendering' | 'done
 const LOADING_LABELS: Partial<Record<Step, string>> = {
   scraping: '웹 페이지 스크래핑 중…',
   extracting: 'Claude AI로 핵심 요점 추출 중…',
-  imaging: 'DALL-E 3 이미지 생성 중…',
+  imaging: '배경 이미지 준비 중…',
   rendering: '슬라이드 PNG 렌더링 중…',
 }
 
@@ -51,26 +51,12 @@ export default function Home() {
       if (!extractRes.ok) throw new Error(extractData.error ?? 'Extract failed')
       const slides = extractData.slides ?? []
 
-      // 3. Generate images in parallel
+      // 3. Assign free Picsum background images (no API key needed)
       setStep('imaging')
-      const slidesWithImages = await Promise.all(
-        slides.map(async (slide) => {
-          try {
-            const imgRes = await fetch('/api/generate-image', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ prompt: slide.imagePrompt }),
-            })
-            if (imgRes.ok) {
-              const { imageUrl } = (await imgRes.json()) as { imageUrl: string }
-              return { ...slide, imageUrl }
-            }
-          } catch {
-            // skip — render without image
-          }
-          return slide
-        })
-      )
+      const slidesWithImages = slides.map((slide, i) => ({
+        ...slide,
+        imageUrl: `https://picsum.photos/seed/${encodeURIComponent(scrapeData.title ?? 'slide')}-${i}/1080/1080`,
+      }))
 
       // 4. Render PNGs
       setStep('rendering')
