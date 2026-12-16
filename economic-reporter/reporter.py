@@ -63,7 +63,8 @@ def fetch(tickers: dict) -> dict:
     results = {}
     for name, symbol in tickers.items():
         try:
-            hist = yf.Ticker(symbol).history(period="2d")
+            hist = yf.Ticker(symbol).history(period="5d")
+            hist = hist.dropna(subset=["Close"])
             if len(hist) >= 2:
                 cur  = float(hist["Close"].iloc[-1])
                 prev = float(hist["Close"].iloc[-2])
@@ -168,11 +169,21 @@ def main():
     access_token, new_refresh = refresh_access_token()
 
     if new_refresh != KAKAO_REFRESH_TOKEN:
+        print("새 refresh_token 발급됨 — 자동 갱신 중...")
+        # GitHub Actions
         gh_output = os.environ.get("GITHUB_OUTPUT")
         if gh_output:
             with open(gh_output, "a") as f:
                 f.write(f"new_refresh_token={new_refresh}\n")
-        print("::notice::새 refresh_token 발급됨")
+        # 로컬 credentials.ps1 자동 갱신
+        creds_file = os.environ.get("CREDENTIALS_FILE")
+        if creds_file and os.path.exists(creds_file):
+            with open(creds_file, "r", encoding="utf-8") as f:
+                content = f.read()
+            content = content.replace(KAKAO_REFRESH_TOKEN, new_refresh)
+            with open(creds_file, "w", encoding="utf-8") as f:
+                f.write(content)
+            print(f"credentials.ps1 갱신 완료")
 
     tickers = US_TICKERS if REPORT_MODE == "us" else KR_TICKERS
     print("시장 데이터 수집 중...")
